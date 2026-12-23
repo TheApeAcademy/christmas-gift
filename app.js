@@ -321,7 +321,7 @@ function showRec() { const b = $('.recbox', ui); if (!b) return; const has = tmp
 async function startRec() {
   err(''); if (!navigator.mediaDevices || !window.MediaRecorder) return err(L().voiN); let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return err(L().voiE); }
   if (cur !== 'edit' || arg !== 'voice') return st.getTracks().forEach((t) => t.stop()); audio(); duck(true); if (master) master.gain.value = 0;
-  const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t)), mr = new MediaRecorder(st, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 64000 }), parts = [], peaks = [], t0 = Date.now(); let an, buf;
+  const type = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t)), mr = new MediaRecorder(st, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 64000 }), parts = [], peaks = [], t0 = Date.now(); let an, buf;
   if (ac) { an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(st).connect(an); buf = new Uint8Array(512); }
   const iv = setInterval(() => { const s = (Date.now() - t0) / 1000, e = $('.rt', ui); if (e) e.textContent = mmss(s); if (an) { an.getByteTimeDomainData(buf); let m = 0; buf.forEach((v) => { m = Math.max(m, Math.abs(v - 128)); }); peaks.push(m); } if (s >= 60) stopRec(); }, 80);
   mr.ondataavailable = (e) => e.data.size && parts.push(e.data);
@@ -416,7 +416,7 @@ const ACT = {
   retry: () => location.reload(), pull() {},
   play(b) {
     const i = noel.items[arg], br = $$('.bars i', ui), tm = $('.tm', ui); audio();
-    if (!vo) { vo = new Audio(i.url); vo.ontimeupdate = () => { if (!vo) return; const D = i.s, p = clamp(vo.currentTime / D); br.forEach((e, n) => e.classList.toggle('on', n / br.length < p)); tm.textContent = `${mmss(vo.currentTime)} ${L().of} ${mmss(D)}`; }; vo.onended = vo.onpause = () => { b.innerHTML = I.play; b.setAttribute('aria-label', L().play); duck(false); }; }
+    if (!vo) { vo = i.au || new Audio(i.url); vo.currentTime = 0; vo.ontimeupdate = () => { if (!vo) return; const D = i.s, p = clamp(vo.currentTime / D); br.forEach((e, n) => e.classList.toggle('on', n / br.length < p)); tm.textContent = `${mmss(vo.currentTime)} ${L().of} ${mmss(D)}`; }; vo.onended = vo.onpause = () => { b.innerHTML = I.play; b.setAttribute('aria-label', L().play); duck(false); }; }
     if (vo.paused) { duck(true); b.innerHTML = I.pause; b.setAttribute('aria-label', L().pause); vo.play().catch(() => { b.innerHTML = I.play; duck(false); }); } else vo.pause();
   },
 };
@@ -432,7 +432,7 @@ let rz; addEventListener('resize', () => { fit(); clearTimeout(rz); rz = setTime
   const got = id ? fetch(`${API}?id=${id}`).then(async (r) => (r.status === 404 ? 'gone' : r.ok ? r.json() : 'down')).catch(() => 'down') : Promise.resolve(oldLink());
   try { await Promise.all([step(useRoom()), step(fetch('/img/lights.json').then((r) => r.json()).then((j) => { LIGHTS = j; })), step(fonts().catch(() => {})), step(got)]); } catch (e) { console.error(e); }
   const g = await got; if (location.pathname.startsWith('/g/') && !id) first = 'gone';
-  if (g === 'gone' || g === 'down') first = g; else if (g) { noel = g; lang = g.g; first = g.open ? 'locked' : 'arrive'; if (g.open) noel.until = Date.now() + (new Date(g.open) - new Date(g.now)); usePaper(g.w).catch(() => {}); }
+  if (g === 'gone' || g === 'down') first = g; else if (g) { noel = g; lang = g.g; first = g.open ? 'locked' : 'arrive'; if (g.open) noel.until = Date.now() + (new Date(g.open) - new Date(g.now)); usePaper(g.w).catch(() => {}); (g.items || []).forEach((i) => { if (i.k === 'photo' && i.url) new Image().src = i.url; if (i.k === 'voice' && i.url) { i.au = new Audio(); i.au.preload = 'auto'; i.au.src = i.url; } }); }
   fit(); go(first, undefined, true); requestAnimationFrame(tick); $('#load').classList.add('off');
   setTimeout(() => { ['sleigh', 'floor'].forEach((k) => pic(k).catch(() => {})); if (!noel) usePaper(0).catch(() => {}); }, 1200);
 }());
