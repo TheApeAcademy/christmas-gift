@@ -112,3 +112,6 @@ figure{margin:0}
 .wrapd{display:flex;flex-direction:column;flex:1;gap:18px}.wrapd>.pile{flex:1}
 .two .btn{padding:8px 10px;font-size:16px}
 @media (min-width:900px) and (min-aspect-ratio:1/1){.side .bar .steps{flex:0 0 340px;order:0;margin-right:auto}.bar .ib:first-child:has(+.steps){margin-right:12px}}
+.count{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.ct{display:flex;align-items:center;gap:8px;font-weight:600}
+.cd{display:grid;grid-template-columns:repeat(3,92px);justify-content:center}.cd span+span{border-left:1px solid rgba(246,236,217,.25)}.cd b{display:block;font:400 46px/1.05 var(--d)}.cd small{font-size:14px;color:#ddd4c1}.count .sub{font-size:15px}
+@media (max-height:680px) and (max-width:899px){.count{gap:4px}.count .sub{display:none}.cd b{font-size:34px}.cd small{font-size:13px}}
