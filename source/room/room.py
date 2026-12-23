@@ -1,6 +1,7 @@
-# The living room at night. pip install bpy, then: python room.py <assets folder> <out.png> p|w <scale> <samples> [threads]   (p = phone, w = desktop)
 import bpy,sys,math,random,time
 from mathutils import Vector,Matrix
+import os
+V=os.environ.get('NOEL','')
 A,OUT,MODE,SC,SPP=sys.argv[1],sys.argv[2],sys.argv[3],float(sys.argv[4]),int(sys.argv[5])
 bpy.context.preferences.filepaths.use_scripts_auto_execute=False
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -44,19 +45,19 @@ def light(k,loc,e,col,size=.2,to=None,**kw):
     else: l.shadow_soft_size=size
     o=bpy.data.objects.new('l',l); C.objects.link(o); o.location=loc
     if to: o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
-    o.visible_camera=False; o.visible_glossy=False if k=='AREA' else True; o.visible_transmission=False; return o
+    o.visible_camera=False; o.visible_glossy=False; o.visible_transmission=False; return o
 # room
 floor=pbr('herringbone_parquet',.55,(.62,.5,.42),0,1,.8)
 wall=mat('wall',(.085,.15,.125),.55); trim=mat('trim',(.10,.17,.142),.35)
 WX,WZ=-2.02,.42; W,H=2.24,2.08; X0,X1=WX,WX+W
 box('floor',(-6,-8,-.1),(6,.0,0),floor)
 box('wl',(-6,0,0),(X0,.36,3.9),wall); box('wr',(X1,0,0),(1.06,.36,3.9),wall); box('wr2',(2.66,0,0),(6,.36,3.9),wall); box('wr3',(1.06,0,1.33),(2.66,.36,3.9),wall); box('wb',(X0,0,0),(X1,.36,WZ),wall); box('wt',(X0,0,WZ+H),(X1,.36,3.9),wall)
-box('sideL',(-3.6,-8,0),(-3.5,0,3.9),wall); box('sideR',(4.4,-8,0),(4.5,0,3.9),wall); box('ceil',(-6,-8,3.6),(6,.4,3.7),mat('ceil',(.5,.47,.42),.9))
+box('sideL',(-5.7,-8,0),(-5.6,0,3.9),wall); box('sideR',(4.4,-8,0),(4.5,0,3.9),wall); box('ceil',(-6,-8,3.6),(6,.4,3.7),mat('ceil',(.5,.47,.42),.9))
 [box('skirt',(a,-.022,0),(b,0,.16),trim,.006) for a,b in((-6,.95),(2.78,6))]
 # panel mouldings
 def frame(x0,x1,z0,z1,w=.028):
     for a,b in(((x0,-.016,z0),(x1,0,z0+w)),((x0,-.016,z1-w),(x1,0,z1)),((x0,-.016,z0),(x0+w,0,z1)),((x1-w,-.016,z0),(x1,0,z1))): box('m',a,b,trim,.006)
-frame(-3.35,-2.55,.32,3.2); frame(3.05,4.2,.32,3.2); frame(1.12,2.60,2.05,3.2)
+frame(-5.05,-2.62,.32,3.2); frame(3.05,4.2,.32,3.2); frame(1.12,2.60,2.05,3.2)
 FX=1.86; F0,F1,FH=FX-.80,FX+.80,1.33
 load('window',(X0,.0,WZ))
 load('curtain',(X0-.06,-.13,.17),(.24,.55,1.0)); load('curtain',(X1+.06,-.13,.17),(.24,.55,1.0))
@@ -117,15 +118,15 @@ tc=N('ShaderNodeTexCoord'); sp=N('ShaderNodeSeparateXYZ'); Lk(tc.outputs['UV'],s
 nz=N('ShaderNodeTexNoise'); nz.noise_dimensions='4D'; mp=N('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(2.6,1.3,1); Lk(tc.outputs['UV'],mp.inputs[0]); Lk(mp.outputs[0],nz.inputs['Vector']); Lk(mth('MULTIPLY',oi.outputs['Random'],40),nz.inputs['W']); nz.inputs['Scale'].default_value=2.0; nz.inputs['Detail'].default_value=3
 u=mth('ADD',mth('SUBTRACT',sp.outputs[0],.5),mth('MULTIPLY',mth('SUBTRACT',nz.outputs[0],.5),mth('MULTIPLY',sp.outputs[1],1.5)))
 wd=mth('MULTIPLY',mth('POWER',mth('SUBTRACT',1.0,sp.outputs[1]),.75),mth('ADD',.22,mth('MULTIPLY',sp.outputs[1],.25)))
-sh=mth('SUBTRACT',1.0,mth('DIVIDE',mth('ABSOLUTE',u),mth('MAXIMUM',wd,.001))); al=N('ShaderNodeMapRange'); al.interpolation_type='SMOOTHSTEP'; Lk(sh,al.inputs[0]); al.inputs[1].default_value=0; al.inputs[2].default_value=.75
-ft=mth('MULTIPLY',al.outputs[0],mth('MINIMUM',1,mth('MULTIPLY',sp.outputs[1],7)))
-cr=N('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color=(1,.07,.004,1); cr.color_ramp.elements[1].color=(1,.42,.09,1); cr.color_ramp.elements[1].position=.8; Lk(al.outputs[0],cr.inputs[0])
-em=N('ShaderNodeEmission'); Lk(cr.outputs[0],em.inputs[0]); em.inputs[1].default_value=1.5; tn=N('ShaderNodeBsdfTransparent'); ms=N('ShaderNodeMixShader'); Lk(ft,ms.inputs[0]); Lk(tn.outputs[0],ms.inputs[1]); Lk(em.outputs[0],ms.inputs[2]); ot=N('ShaderNodeOutputMaterial'); Lk(ms.outputs[0],ot.inputs[0])
-for i in range(13):
-    h=R.uniform(.26,.60); wdt=h*R.uniform(.5,.7); me=bpy.data.meshes.new('fl'); me.from_pydata([(-wdt/2,0,0),(wdt/2,0,0),(wdt/2,0,h),(-wdt/2,0,h)],[],[(0,1,2,3)]); uv=me.uv_layers.new(); 
+sh=mth('SUBTRACT',1.0,mth('DIVIDE',mth('ABSOLUTE',u),mth('MAXIMUM',wd,.001))); al=N('ShaderNodeMapRange'); al.interpolation_type='SMOOTHSTEP'; Lk(sh,al.inputs[0]); al.inputs[1].default_value=0; al.inputs[2].default_value=1.0
+ft=mth('MULTIPLY',mth('MULTIPLY',al.outputs[0],mth('SUBTRACT',1.0,mth('MULTIPLY',sp.outputs[1],.55))),mth('MINIMUM',1,mth('MULTIPLY',sp.outputs[1],7)))
+cr=N('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color=(.55,.022,.0,1); cr.color_ramp.elements[1].color=(3.2,1.25,.22,1); cr.color_ramp.elements[1].position=.95; e3=cr.color_ramp.elements.new(.45); e3.color=(1.25,.17,.008,1); Lk(al.outputs[0],cr.inputs[0])
+em=N('ShaderNodeEmission'); Lk(cr.outputs[0],em.inputs[0]); em.inputs[1].default_value=1.9; tn=N('ShaderNodeBsdfTransparent'); ms=N('ShaderNodeMixShader'); Lk(ft,ms.inputs[0]); Lk(tn.outputs[0],ms.inputs[1]); Lk(em.outputs[0],ms.inputs[2]); ot=N('ShaderNodeOutputMaterial'); Lk(ms.outputs[0],ot.inputs[0])
+for i in range(9):
+    h=R.uniform(.30,.66); wdt=h*R.uniform(.5,.7); me=bpy.data.meshes.new('fl'); me.from_pydata([(-wdt/2,0,0),(wdt/2,0,0),(wdt/2,0,h),(-wdt/2,0,h)],[],[(0,1,2,3)]); uv=me.uv_layers.new(); 
     for k,c in enumerate([(0,0),(1,0),(1,1),(0,1)]): uv.data[k].uv=c
     me.materials.append(fm); o=bpy.data.objects.new('flame%d'%i,me); C.objects.link(o); d=R.uniform(-1,1); o.location=(FX+.01+d*.21,.32+R.uniform(-.16,.13),.10+.06*(1-abs(d))); o.scale.z=1.15-abs(d)*.5; o.rotation_euler=(0,0,-.35+R.uniform(-.3,.3)); o.visible_shadow=False
-for p,e in(((FX-.1,.18,.34),9),((FX+.14,.28,.42),6)): light('POINT',p,e,(1,.36,.09),.12)
+for p,e in(((FX-.1,.18,.34),6),((FX+.14,.28,.42),6)): light('POINT',p,e,(1,.36,.09),.12)
 light('AREA',(FX,-.28,.5),40,(1,.42,.14),.7,(.5,-2.6,.2))
 # mantel garland of the same spruce, with lights
 for sg in(-1,1):
@@ -156,9 +157,80 @@ light('AREA',(1.6,-5.4,2.4),15,(1,.80,.6),1.6,(0,-1.2,1.0))
 # camera
 cd=bpy.data.cameras.new('c'); cam=bpy.data.objects.new('c',cd); C.objects.link(cam); s.camera=cam
 if MODE=='p': loc,to,lens,rx,ry=(.62,-5.6,1.25),(.60,-1.2,1.30),35,1080,1920; cd.sensor_fit='VERTICAL'; cd.sensor_height=36
-else: loc,to,lens,rx,ry=(.50,-5.9,1.2),(.50,-1.2,1.13),31,1920,1080
+else: loc,to,lens,rx,ry=(-.95,-5.9,1.25),(-.95,-1.2,1.22),26.2,1920,1080
 cd.lens=lens; cam.location=loc; cam.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); cd.dof.use_dof=True; cd.dof.focus_distance=4.0; cd.dof.aperture_fstop=3.2
 r=s.render; r.engine='CYCLES'; c=s.cycles; c.samples=SPP; c.use_adaptive_sampling=True; c.adaptive_threshold=.02; c.use_denoising=True; c.max_bounces=7; c.diffuse_bounces=4; c.transparent_max_bounces=24; c.sample_clamp_indirect=6; c.caustics_reflective=c.caustics_refractive=False
 r.resolution_x=int(rx*SC); r.resolution_y=int(ry*SC); r.filepath=OUT; s.view_settings.view_transform='AgX'; s.view_settings.look='AgX - Medium High Contrast'; s.view_settings.exposure=.35
 r.threads_mode='FIXED'; r.threads=int(sys.argv[6]) if len(sys.argv)>6 else 4
+
+if MODE in 'gof':
+    rx,ry=1080,1920; r.resolution_x=int(rx*SC); r.resolution_y=int(ry*SC); cd.sensor_fit='VERTICAL'; cd.sensor_height=36
+    for o in bpy.data.objects:
+        if o.name.startswith(('R_gifts','R_ribbongift','R_giftbox')):
+            for k in o.children_recursive: k.hide_render=True
+    def aim(loc,to,lens,f,fs): cam.location=loc; cam.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); cd.lens=lens; cd.dof.focus_distance=f; cd.dof.aperture_fstop=fs
+if MODE in 'go':
+    light('AREA',(-.9,-4.2,1.3),11,(1,.72,.45),.5,(.42,-2.2,.2))
+    hx,hy=.42,-2.2; h=load('giftbox',(hx,hy,0),2.3,.5); re(h,{'Christmas RED':satin,'Christmas Wrapping':red})
+    P={o.name.split('.')[0]:o for o in h}
+    lim=box('tag',(-.075,-.0012,-.045),(.075,.0012,.045),mat('card',(.80,.74,.62),.75),.001)
+    if MODE=='g':
+        lim.location=(hx-.035,hy-.372,.235); lim.rotation_euler=(-.10,.16,-.07); lim.scale=(1.5,1,1.5)
+        aim((.18,-4.35,.80),(.40,-2.1,.48),44,2.02,1.6)
+    else:
+        lim.hide_render=True
+        for k in ('gift tape','bow'): P[k].hide_render=True
+        l=P['box lid']; l.location=(.165,-.045,-.055); l.rotation_euler=(0,1.02,0)
+        glow=mat('glow',(1,.7,.4),.5,0,(1,.50,.15),14)
+        gl=box('glow',(-.205,-.205,.33),(.205,.205,.345),glow); gl.location=(hx,hy,0); gl.rotation_euler=(0,0,.5); P['box'].hide_render=True
+        rm=red
+        for a,b in(((-.23,-.23,0),(.23,-.222,.37)),((-.23,.222,0),(.23,.23,.37)),((-.23,-.23,0),(-.222,.23,.37)),((.222,-.23,0),(.23,.23,.37)),((-.04,-.234,0),(.04,-.23,.372)),((-.234,-.04,0),(-.23,.04,.372))):
+            w0=box('side',a,b,satin if (b[0]-a[0]<.09 and b[1]-a[1]<.09 and (abs(a[0])<.05 or abs(a[1])<.05)) else rm,.002); w0.location=(hx,hy,0); w0.rotation_euler=(0,0,.5)
+        gl.location.z=-.10
+        lin=mat('liner',(.85,.62,.30),.6)
+        for a,b in(((-.221,-.2215,.01),(.221,-.219,.366)),((-.221,.219,.01),(.221,.2215,.366)),((-.2215,-.221,.01),(-.219,.221,.366)),((.219,-.221,.01),(.2215,.221,.366))):
+            w1=box('lin',a,b,lin); w1.location=(hx,hy,0); w1.rotation_euler=(0,0,.5)
+        tis=mat('tissue',(.93,.80,.58),.7); tis.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value=.0
+        for q in range(26):
+            an=q*2.4; ra=.13+.06*R.random(); vv=[]; ff=[]; n=9; hh=R.uniform(.10,.19); ph=R.uniform(0,6)
+            for i in range(n):
+                for j in range(n):
+                    u=i/(n-1)-.5; w9=j/(n-1); vv.append((u*.20*(1-.55*w9)+.012*math.sin(9*w9+ph),.035*math.sin(u*14+ph)*(1-.4*w9)+.05*w9*w9,w9*hh+.012*math.sin(u*11+ph*2)))
+            ff=[(i*n+j,(i+1)*n+j,(i+1)*n+j+1,i*n+j+1) for i in range(n-1) for j in range(n-1)]
+            me=bpy.data.meshes.new('ts'); me.from_pydata(vv,[],ff); me.materials.append(tis); me.shade_smooth(); o=bpy.data.objects.new('ts',me); C.objects.link(o)
+            rr=min(ra,.15); o.location=(hx+math.cos(an)*rr,hy+math.sin(an)*rr,.265); o.rotation_euler=(0,0,an-math.pi/2)
+        light('POINT',(hx,hy,.42),9,(1,.55,.2),.12); light('POINT',(hx,hy,.85),5,(1,.6,.28),.2)
+        re(load('ribbongift',(1.25,-1.55,0),.8,.3),{'Box':cream,'Ribbon':redsatin})
+        P['box lid'].hide_render=True
+        aim((.18,-4.35,.80),(.40,-2.1,.48),44,2.02,1.6)
+if MODE=='f':
+    light('AREA',(2.6,-3.4,1.3),30,(1,.52,.22),.8,(.2,-3.2,0)); light('AREA',(-1.4,-4.6,1.8),16,(.6,.72,1),1.0,(.2,-3.2,0))
+    aim((.2,-3.35,2.5),(.2,-3.30,0),36,2.5,5)
+    for x,y,a,q in((-.72,-2.05,2.3,.5),(1.1,-4.55,-.8,.46),(1.13,-2.0,.9,.36)):
+        g=load('tree',(x,y,.07),1); warm(g); rt=bpy.data.objects[[o.name for o in bpy.data.objects if o.name.startswith('R_tree')][-1]]; rt.scale=(.30*q*2,.12,.42*q*2); rt.rotation_euler=(0,math.radians(90),a)
+if len(sys.argv)>7:
+    r.use_border=True; r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=map(float,sys.argv[7].split(','))
+for o in bpy.data.objects:
+    if o.name.startswith('flame'): o.hide_render=True
+from bpy_extras.object_utils import world_to_camera_view as wv
+bpy.context.view_layer.update()
+print('FIRE',MODE,[round(v,4) for v in wv(s,cam,Vector((FX+.01,.32,.10)))],[round(v,4) for v in wv(s,cam,Vector((FX+.01,.32,.80)))])
+if V:
+    s.render.film_transparent=True; s.render.image_settings.color_mode='RGBA'
+    bpy.context.view_layer.update(); LB=min((P['box lid'].matrix_world@Vector(c)).z for c in P['box lid'].bound_box); print('LIDZ',LB,[(k,[m.name for m in o.data.materials]) for k,o in P.items() if o.type=='MESH'])
+    if V=='lid':
+        keep={P['box lid'],P['gift tape'],P['bow']}; lim.hide_render=True
+        hb=box('hb',(-.34,-.34,0),(.34,.34,LB-.002),red); hb.location=(hx,hy,0); hb.rotation_euler=(0,0,.5); hb.is_holdout=True; hb.visible_shadow=False; hb.visible_diffuse=False; hb.visible_glossy=False; keep.add(hb)
+    else:
+        keep=set()
+        for o in bpy.data.objects:
+            if o.type!='MESH' or o.hide_render: continue
+            isred=any(m and m.name==red.name for m in o.data.materials)
+            near=(o.matrix_world.translation-Vector((hx,hy,.2))).length<.5
+            if near and (isred or o in set(P.values()) or o.name.startswith(('side','tag','ts','glow','lin'))):
+                keep.add(o)
+                if not isred: o.is_holdout=True
+        print('KEEP',[(o.name,o.is_holdout) for o in keep][:14])
+    for o in bpy.data.objects:
+        if o.type=='MESH' and o not in keep: o.visible_camera=False
 t=time.time(); bpy.ops.render.render(write_still=True); print('SECS',round(time.time()-t))

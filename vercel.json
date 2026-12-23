@@ -1,4 +1,12 @@
-{ "headers": [
-  { "source": "/(img|fonts|lib)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
-  { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "no-referrer" }] }
-] }
+{
+  "functions": { "api/gift.js": { "includeFiles": "index.html" } },
+  "rewrites": [
+    { "source": "/g/:id", "destination": "/api/gift?id=:id" },
+    { "source": "/p/:id.jpg", "destination": "https://pxdmjvmohahqybkzpsir.supabase.co/functions/v1/noel?og=:id" },
+    { "source": "/es", "destination": "/es.html" }
+  ],
+  "headers": [
+    { "source": "/(img|fonts|lib)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
+    { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "no-referrer" }] }
+  ]
+}
