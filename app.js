@@ -25,10 +25,10 @@ const T = {
     papH: 'Pick the paper.', papS: 'You can lock it till Christmas morning.', col: ['Berry red', 'Pine green', 'Cream', 'Midnight blue'], lock: 'Don’t open till Christmas', tie: 'Tie the ribbon', tying: 'Tying the ribbon…',
     keep: 'Stored privately, opened only by link, deleted on 31 January.',
     e: { net: 'No connection. Your gift is still here, so try again.', slow: 'Too many gifts from this connection. Try again in an hour.', x: 'That didn’t save. Try again.', big: 'That’s too big to wrap. Try a smaller photo or a shorter recording.' },
-    rdyH: (a) => `${a}’s Noel is ready.`, rdyS: 'Send the link anywhere.', rdyL: 'It opens on Christmas morning.', wa: 'Send on WhatsApp', share: 'Share', copy: 'Copy link', copied: 'Link copied', story: 'Post to a story', see: (a) => `See it as ${a} will`,
+    rdyH: (a) => `${a}’s Noel is ready.`, rdyS: 'Send the link anywhere.', rdyL: 'It opens at midnight on Christmas.', wa: 'Send on WhatsApp', share: 'Share', copy: 'Copy link', copied: 'Link copied', story: 'Post to a story', see: (a) => `See it as ${a} will`,
     msg: (a) => `${a}, I left you something under the tree. Open it with the sound on.`,
     stH: 'Made for stories.', stS: 'Post this on Snapchat, Instagram or your WhatsApp status, then paste your link with the link sticker.', stR: 'Your Noel, ready to post.', pic: 'Save the picture', mk: 'Make the video', mking: 'Filming…', sv: 'Save the video', noV: 'This browser can’t make the video. Save the picture instead.',
-    lkH: (a) => `No peeking, ${a}.`, lkS: (b) => `${b} wants you to open this on Christmas morning.`, lkT: 'Until Christmas morning', lkU: ['hours', 'minutes', 'seconds'], lkO: (d) => `You can open it ${d}`, wait: 'Make one while you wait',
+    lkH: (a) => `No peeking, ${a}.`, lkS: (b) => `${b} wants you to open this on Christmas Day.`, lkT: 'Until Christmas', lkU: ['hours', 'minutes', 'seconds'], lkO: (d) => `You can open it ${d}`, wait: 'Make one while you wait',
     exH: 'This Noel has been packed away.', exS: 'Gifts are cleared after the holidays, photos and voices included.', new: 'Make a new one', dnH: 'The fire went out.', dnS: 'Noel couldn’t load this gift. Check your connection.', retry: 'Try again',
     ownT: (a, b) => `${b} left ${a} something.`, ends: 'Leave something under someone’s tree.', snd: 'Sound', bk: 'Back',
   },
@@ -50,10 +50,10 @@ const T = {
     papH: 'Elige el papel.', papS: 'Puedes cerrarlo hasta la mañana de Navidad.', col: ['Rojo', 'Verde pino', 'Crema', 'Azul noche'], lock: 'No abrir hasta Navidad', tie: 'Atar el lazo', tying: 'Atando el lazo…',
     keep: 'Se guarda en privado, solo se abre con el enlace y se borra el 31 de enero.',
     e: { net: 'Sin conexión. Tu regalo sigue aquí, inténtalo de nuevo.', slow: 'Demasiados regalos desde esta conexión. Prueba en una hora.', x: 'No se guardó. Inténtalo de nuevo.', big: 'Pesa demasiado. Prueba con otra foto o una grabación más corta.' },
-    rdyH: (a) => `El Noel de ${a} está listo.`, rdyS: 'Envía el enlace donde quieras.', rdyL: 'Se abre la mañana de Navidad.', wa: 'Enviar por WhatsApp', share: 'Compartir', copy: 'Copiar enlace', copied: 'Enlace copiado', story: 'Subir a historias', see: (a) => `Verlo como ${a}`,
+    rdyH: (a) => `El Noel de ${a} está listo.`, rdyS: 'Envía el enlace donde quieras.', rdyL: 'Se abre en Navidad, a medianoche.', wa: 'Enviar por WhatsApp', share: 'Compartir', copy: 'Copiar enlace', copied: 'Enlace copiado', story: 'Subir a historias', see: (a) => `Verlo como ${a}`,
     msg: (a) => `${a}, te dejé algo bajo el árbol. Ábrelo con sonido.`,
     stH: 'Hecho para historias.', stS: 'Súbelo a Snapchat, Instagram o tu estado de WhatsApp y pega tu enlace con el sticker de enlace.', stR: 'Tu Noel, listo para subir.', pic: 'Guardar la imagen', mk: 'Crear el vídeo', mking: 'Grabando…', sv: 'Guardar el vídeo', noV: 'Este navegador no puede crear el vídeo. Guarda la imagen.',
-    lkH: (a) => `Sin mirar, ${a}.`, lkS: (b) => `${b} quiere que lo abras la mañana de Navidad.`, lkT: 'Para la mañana de Navidad faltan', lkU: ['horas', 'minutos', 'segundos'], lkO: (d) => `Podrás abrirlo el ${d}`, wait: 'Haz uno mientras esperas',
+    lkH: (a) => `Sin mirar, ${a}.`, lkS: (b) => `${b} quiere que lo abras el día de Navidad.`, lkT: 'Para Navidad faltan', lkU: ['horas', 'minutos', 'segundos'], lkO: (d) => `Podrás abrirlo el ${d}`, wait: 'Haz uno mientras esperas',
     exH: 'Este Noel ya está guardado.', exS: 'Los regalos se borran después de las fiestas, fotos y voces incluidas.', new: 'Hacer uno nuevo', dnH: 'Se apagó el fuego.', dnS: 'Noel no pudo cargar este regalo. Revisa tu conexión.', retry: 'Reintentar',
     ownT: (a, b) => `${b} dejó algo para ${a}.`, ends: 'Deja algo bajo el árbol de alguien.', snd: 'Sonido', bk: 'Atrás',
   },
@@ -270,7 +270,7 @@ const S = {
   gone() { lay('room', 'room'); return page('side', bar({ back: false, lang: 1 }), `<h1>${L().exH}</h1><p>${L().exS}</p>`, btn(L().new, 'new')); },
   down() { lay('room', 'room'); return page('side', bar({ back: false, lang: 1 }), `<h1>${L().dnH}</h1><p>${L().dnS}</p>`, btn(L().retry, 'retry')); },
 };
-const xmas = () => new Date(2026, 11, 25, 7).getTime();
+const xmas = () => new Date(2026, 11, 25).getTime();
 let cdT;
 function draw(quietly) {
   if (vo) { vo.pause(); vo = null; duck(false); } stopRec(true); clearInterval(cdT); document.documentElement.lang = lang; ui.innerHTML = S[cur](arg); ui.scrollTop = 0; (AFTER[cur] || (() => {}))(arg);
